@@ -45,6 +45,8 @@ All notifiable characteristics use the standard Client Characteristic Configurat
 7. iOS decodes packets and appends rows to local buffers.
 8. iOS flushes buffers to CSV periodically.
 
+The high-rate PPG and accelerometer characteristics use 308-byte binary notification payloads. In this bridge, iOS is the central; CoreBluetooth automatically negotiates the optimal ATT MTU during connection. The Wear OS peripheral can confirm the negotiated value by logging `BluetoothGattServerCallback.onMtuChanged(device, mtu)`.
+
 ## NTP-Style Time Sync
 
 The bridge uses an NTP-style time sync flow. The iOS central writes its current Unix timestamp in milliseconds to the time sync request characteristic, and the Wear OS peripheral immediately responds with both the central timestamp it received and the peripheral timestamp at response time.

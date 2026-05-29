@@ -19,6 +19,7 @@
 - Confirm binary packets are little-endian.
 - Confirm PPG and accelerometer packets are 308 bytes for 25 samples.
 - Confirm the payload starts with a `UInt64` timestamp in milliseconds.
+- If moving beyond the tested iOS-central setup, log the negotiated MTU on the Wear OS side with `BluetoothGattServerCallback.onMtuChanged(device, mtu)` and confirm the notification payload capacity supports 308 bytes.
 
 ## Real Galaxy Watch Sensors
 
@@ -27,4 +28,3 @@ This repo does not include Samsung SDK code or binaries. For real sensor acquisi
 https://developer.samsung.com/health/sensor/overview.html
 
 Keep the public BLE protocol stable and feed normalized samples into `SensorPacketEncoder`.
-

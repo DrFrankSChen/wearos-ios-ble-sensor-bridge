@@ -19,6 +19,8 @@ Total size:
 8 + 25 * 4 * 3 = 308 bytes
 ```
 
+In the intended bridge configuration, iOS is the BLE central and Wear OS is the GATT peripheral. CoreBluetooth automatically negotiates the optimal ATT MTU during the BLE connection process, based on the peer device and link conditions. The tested iOS-central path supports this 308-byte notification payload. For additional hardware validation, log `BluetoothGattServerCallback.onMtuChanged(device, mtu)` on the Wear OS side and confirm that the negotiated notification payload capacity is at least 308 bytes.
+
 Sample timestamp reconstruction:
 
 ```text
@@ -38,7 +40,7 @@ Int32  y[25]
 Int32  z[25]
 ```
 
-Total size is also 308 bytes.
+Total size is also 308 bytes, with the same iOS-central MTU negotiation behavior described above.
 
 The example code stores raw integer values and converts to physical units on the receiver side when writing CSV.
 
