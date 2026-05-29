@@ -21,6 +21,10 @@
 - Confirm the payload starts with a `UInt64` timestamp in milliseconds.
 - If moving beyond the tested iOS-central setup, log the negotiated MTU on the Wear OS side with `BluetoothGattServerCallback.onMtuChanged(device, mtu)` and confirm the notification payload capacity supports 308 bytes.
 
+## Android / Wear OS Permissions
+
+On Android 12 and later, confirm that `BLUETOOTH_ADVERTISE` and `BLUETOOTH_CONNECT` are declared and granted before starting the peripheral. If scanning is added on the Wear OS side, `BLUETOOTH_SCAN` may also be needed.
+
 ## Real Galaxy Watch Sensors
 
 This repo does not include Samsung SDK code or binaries. For real sensor acquisition, implement a sensor source using the official Samsung Health Sensor SDK docs:

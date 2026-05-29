@@ -8,7 +8,9 @@ The Wear OS peripheral advertises a local name with this prefix:
 SensorBridgeWatch
 ```
 
-The iOS central scans without a service filter, matches by local name prefix, connects, then verifies the custom GATT service.
+The iOS central scans without a service filter, matches by local name prefix, connects, then verifies the custom GATT service. 
+
+For production-style deployments, scanning by advertised service UUID is usually preferable when the peripheral includes the service UUID in advertising data.
 
 ## Service
 
@@ -47,9 +49,9 @@ All notifiable characteristics use the standard Client Characteristic Configurat
 
 The high-rate PPG and accelerometer characteristics use 308-byte binary notification payloads. In this bridge, iOS is the central; CoreBluetooth automatically negotiates the optimal ATT MTU during connection. The Wear OS peripheral can confirm the negotiated value by logging `BluetoothGattServerCallback.onMtuChanged(device, mtu)`.
 
-## NTP-Style Time Sync
+## NTP-inspired BLE time sync
 
-The bridge uses an NTP-style time sync flow. The iOS central writes its current Unix timestamp in milliseconds to the time sync request characteristic, and the Wear OS peripheral immediately responds with both the central timestamp it received and the peripheral timestamp at response time.
+The bridge uses an NTP-inspired BLE time sync flow. The iOS central writes its current Unix timestamp in milliseconds to the time sync request characteristic, and the Wear OS peripheral immediately responds with both the central timestamp it received and the peripheral timestamp at response time.
 
 Example request:
 

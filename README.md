@@ -16,7 +16,7 @@ The repository implements a two-app BLE bridge. The Wear OS sender acts as the B
 - Notification-based sensor streaming.
 - Compact binary packet encoding for 25 Hz PPG and accelerometer streams.
 - JSON packet handling for low-rate EDA data.
-- Five-attempt NTP-style time sync request/response pattern.
+- Five-attempt NTP-inspired BLE time sync request/response pattern.
 - Temporary buffering and periodic CSV persistence on the iOS side.
 - Synthetic sample data and decoder tests.
 
@@ -102,3 +102,7 @@ See [docs/ble_protocol.md](docs/ble_protocol.md) and [docs/packet_format.md](doc
 ## Privacy
 
 All sample files are synthetic. No real health data, personally identifiable information, or proprietary SDK code is included in this repository. The sample data and code are intended for demonstration and testing purposes only.
+
+## Note
+
+This repository does not claim background-mode reliability, production deployment readiness, or compatibility across all Wear OS/iOS versions.
