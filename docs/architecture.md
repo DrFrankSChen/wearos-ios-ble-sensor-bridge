@@ -5,6 +5,19 @@ The bridge has two roles:
 1. A Wear OS peripheral that owns sensor acquisition, packet encoding, GATT service setup, and notifications.
 2. An iOS central that scans, connects, subscribes, decodes packets, buffers rows, and periodically writes local CSV files.
 
+## Sequence Diagrams
+
+```
+Wear OS app        BLE/GATT              iOS app
+Advertise  ───────────────────────────▶  Scan
+Connect    ◀───────────────────────────  Connect
+Service discovery ◀────────────────────  Discover
+Subscribe  ◀───────────────────────────  Enable notifications
+Notify packets ───────────────────────▶  Decode + buffer + write CSV
+Time request ◀─────────────────────────  Write timestamp
+Time response ────────────────────────▶  Estimate offset
+```
+
 ## Wear OS Sender
 
 The public implementation uses `MockSensorSource` so the project can be reviewed without proprietary SDK setup or hardware-specific dependencies. The sensor source emits:
