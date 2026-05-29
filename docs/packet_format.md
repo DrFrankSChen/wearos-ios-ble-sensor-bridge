@@ -82,3 +82,9 @@ EDA:
 ```text
 received_at_unix,peripheral_timestamp_ms,adjusted_timestamp_ms,microsiemens,status,clock_offset_ms
 ```
+
+`adjusted_timestamp_ms` is computed from the NTP-style BLE time sync offset:
+
+```text
+adjusted_timestamp_ms = peripheral_timestamp_ms - clock_offset_ms
+```

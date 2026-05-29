@@ -2,7 +2,11 @@
 
 A minimal reference implementation for streaming wearable sensor data from a Wear OS BLE peripheral to an iOS BLE central.
 
-This repository is intentionally scoped to the BLE bridge only. It does not include product app code, cloud sync, login flows, user data models, product workflows, proprietary SDK binaries, or real health data.
+## Overview
+
+The repository implements a two-app BLE bridge. The Wear OS sender acts as the BLE peripheral: it collects wearable sensor samples, wraps and encodes them into protocol packets, and streams them as BLE notifications. The iOS receiver acts as the BLE central: it scans for the watch, connects, subscribes to sensor characteristics, decodes incoming packets, buffers samples, and periodically writes local CSV files.
+
+![Overview of the Wear OS to iOS BLE sensor bridge](docs/figures/repository-overview.png)
 
 ## What This Shows
 
@@ -12,7 +16,7 @@ This repository is intentionally scoped to the BLE bridge only. It does not incl
 - Notification-based sensor streaming.
 - Compact binary packet encoding for 25 Hz PPG and accelerometer streams.
 - JSON packet handling for low-rate EDA data.
-- Time sync request/response pattern.
+- Five-attempt NTP-style time sync request/response pattern.
 - Temporary buffering and periodic CSV persistence on the iOS side.
 - Synthetic sample data and decoder tests.
 

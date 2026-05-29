@@ -19,6 +19,11 @@ public final class BLECentralManager: NSObject {
     private lazy var central = CBCentralManager(delegate: self, queue: queue)
     private var targetPeripheral: CBPeripheral?
     private var timeSyncRequestCharacteristic: CBCharacteristic?
+    private var timeSyncRequestSentAt: Date?
+    private var isTimeSyncInProgress = false
+    private var timeSyncOffsets: [Double] = []
+    private let maxTimeSyncAttempts = 5
+    private let timeSyncAttemptSpacing: TimeInterval = 2.0
     private var lastDataAt: Date?
 
     public init(fileWriter: SensorFileWriter? = nil) {
@@ -53,11 +58,21 @@ public final class BLECentralManager: NSObject {
 
     public func requestTimeSync() {
         guard let peripheral = targetPeripheral,
-              let characteristic = timeSyncRequestCharacteristic else {
+              let characteristic = timeSyncRequestCharacteristic,
+              !isTimeSyncInProgress else {
             return
         }
-        let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+        isTimeSyncInProgress = true
+        timeSyncRequestSentAt = Date()
+        let nowMs = Int64((timeSyncRequestSentAt ?? Date()).timeIntervalSince1970 * 1000)
         peripheral.writeValue(Data(String(nowMs).utf8), for: characteristic, type: .withResponse)
+    }
+
+    public func performFiveAttemptTimeSync() {
+        queue.async {
+            self.timeSyncOffsets.removeAll()
+            self.requestTimeSync()
+        }
     }
 
     private func handleNotification(_ data: Data, characteristic: CBCharacteristic) {
@@ -74,7 +89,7 @@ public final class BLECentralManager: NSObject {
                 fileWriter?.append(eda: try PacketDecoder.decodeEDA(data))
             case SensorBridgeProtocol.timeSyncResponseCharacteristicUUID:
                 let response = try PacketDecoder.decodeTimeSyncResponse(data)
-                fileWriter?.clockOffsetMs = response.peripheralTimeMs - response.centralTimeMs
+                handleTimeSyncResponse(response)
             case SensorBridgeProtocol.batteryCharacteristicUUID:
                 batteryLevel = data.first.map(Int.init)
             default:
@@ -82,6 +97,31 @@ public final class BLECentralManager: NSObject {
             }
         } catch {
             state = .failed("Failed to decode \(characteristic.uuid.uuidString): \(error)")
+        }
+    }
+
+    private func handleTimeSyncResponse(_ response: TimeSyncResponse) {
+        let responseReceivedAt = Date()
+        let responseReceivedMs = responseReceivedAt.timeIntervalSince1970 * 1000.0
+        let requestSentMs = timeSyncRequestSentAt.map { $0.timeIntervalSince1970 * 1000.0 } ?? Double(response.centralTimeMs)
+
+        let rttMs = max(0, responseReceivedMs - requestSentMs)
+        let delayMs = rttMs / 2.0
+        let offsetMs = Double(response.peripheralTimeMs) - Double(response.centralTimeMs) - delayMs
+
+        timeSyncOffsets.append(offsetMs)
+        isTimeSyncInProgress = false
+        timeSyncRequestSentAt = nil
+
+        if timeSyncOffsets.count >= maxTimeSyncAttempts {
+            let averageOffset = timeSyncOffsets.reduce(0, +) / Double(timeSyncOffsets.count)
+            fileWriter?.clockOffsetMs = Int64(averageOffset.rounded())
+            timeSyncOffsets.removeAll()
+            return
+        }
+
+        queue.asyncAfter(deadline: .now() + timeSyncAttemptSpacing) { [weak self] in
+            self?.requestTimeSync()
         }
     }
 }
@@ -171,8 +211,8 @@ extension BLECentralManager: CBPeripheralDelegate {
 
         state = .connectedNoData
         fileWriter?.startPeriodicFlush()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            self?.requestTimeSync()
+        queue.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            self?.performFiveAttemptTimeSync()
         }
     }
 
@@ -187,4 +227,3 @@ extension BLECentralManager: CBPeripheralDelegate {
         handleNotification(data, characteristic: characteristic)
     }
 }
-

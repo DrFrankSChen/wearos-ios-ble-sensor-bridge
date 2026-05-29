@@ -5,16 +5,6 @@ The bridge has two roles:
 1. A Wear OS peripheral that owns sensor acquisition, packet encoding, GATT service setup, and notifications.
 2. An iOS central that scans, connects, subscribes, decodes packets, buffers rows, and periodically writes local CSV files.
 
-```mermaid
-flowchart LR
-    A["Wear OS sensor source"] --> B["Packet encoder"]
-    B --> C["BLE GATT server"]
-    C -->|Notifications| D["iOS BLE central"]
-    D --> E["Packet decoder"]
-    E --> F["CSV buffer"]
-    F -->|Periodic flush| G["Local files"]
-```
-
 ## Wear OS Sender
 
 The public implementation uses `MockSensorSource` so the project can be reviewed without proprietary SDK setup or hardware-specific dependencies. The sensor source emits:

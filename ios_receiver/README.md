@@ -8,6 +8,7 @@ It includes:
 - Protocol UUIDs in `SensorBridgeProtocol`.
 - Binary and JSON decoding in `PacketDecoder`.
 - CSV buffering and periodic local writes in `SensorFileWriter`.
+- Five-attempt NTP-style clock offset estimation.
 - Unit tests for the 308-byte high-rate packet format.
 
 The package is intentionally generic and does not include product app flows, authentication, cloud sync, or private configuration.
@@ -17,4 +18,3 @@ The package is intentionally generic and does not include product app flows, aut
 ```bash
 swift test
 ```
-

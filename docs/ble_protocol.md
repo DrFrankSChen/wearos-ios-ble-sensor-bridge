@@ -63,7 +63,51 @@ The peripheral responds on the time sync response characteristic:
 {"central_time_ms":1710000000123,"peripheral_time_ms":1710000000138}
 ```
 
-The receiver can combine the request send time, response receive time, and response payload to estimate round-trip delay and clock offset. The sample receiver stores the resulting offset and uses it when writing `adjusted_timestamp_ms` in CSV output.
+The receiver can combine the request send time, response receive time, and response payload to estimate round-trip delay and clock offset.
+
+Use these four timestamps:
+
+| Symbol | Meaning | Clock |
+| --- | --- | --- |
+| `t0` | iOS timestamp immediately before writing the request | iOS |
+| `t1` | Wear OS timestamp when the request is handled | Wear OS |
+| `t2` | Wear OS timestamp when the response is sent | Wear OS |
+| `t3` | iOS timestamp when the response notification is received | iOS |
+
+The simplified implementation in this repo returns `central_time_ms` and `peripheral_time_ms`, equivalent to `t0` and `t2` when the watch responds immediately. A fuller NTP-style response can include both `t1` and `t2`; for this BLE flow they are usually very close.
+
+Round-trip time:
+
+```text
+rtt_ms = t3 - t0
+```
+
+One-way BLE delay estimate:
+
+```text
+delay_ms = rtt_ms / 2
+```
+
+Estimated watch-vs-iOS clock offset:
+
+```text
+offset_ms = t2 - t0 - delay_ms
+```
+
+Interpretation:
+
+```text
+positive offset_ms = Wear OS clock is ahead of iOS
+negative offset_ms = Wear OS clock is behind iOS
+```
+
+When writing sensor rows, the receiver converts watch timestamps into the iOS timebase:
+
+```text
+adjusted_timestamp_ms = peripheral_sample_timestamp_ms - offset_ms
+```
+
+For better stability, each NTP sync run performs five attempts, waits about 2 seconds between attempts, averages the five offsets, and stores the rounded average as `clock_offset_ms`. For noisier BLE environments, you can additionally discard high-RTT outliers before averaging.
 
 ## Battery
 
