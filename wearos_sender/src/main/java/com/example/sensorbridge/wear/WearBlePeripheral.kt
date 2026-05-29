@@ -21,6 +21,7 @@ import android.os.Build
 import android.os.BatteryManager
 import android.util.Log
 import androidx.core.content.ContextCompat
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.UUID
 
 class WearBlePeripheral(private val context: Context) {
@@ -44,7 +45,7 @@ class WearBlePeripheral(private val context: Context) {
 
     private var gattServer: BluetoothGattServer? = null
     private var advertiseCallback: AdvertiseCallback? = null
-    private val subscribedDevices = mutableSetOf<BluetoothDevice>()
+    private val subscribedDevices = CopyOnWriteArraySet<BluetoothDevice>()
 
     private var edaCharacteristic: BluetoothGattCharacteristic? = null
     private var ppgCharacteristic: BluetoothGattCharacteristic? = null
