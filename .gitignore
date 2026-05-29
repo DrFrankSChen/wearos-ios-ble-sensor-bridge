@@ -1,0 +1,29 @@
+.DS_Store
+.idea/
+.gradle/
+build/
+captures/
+*.iml
+
+# Android generated outputs
+wearos_sender/build/
+wearos_sender/.cxx/
+local.properties
+
+# Swift/Xcode generated outputs
+.build/
+DerivedData/
+*.xcuserdata/
+*.xcuserstate
+
+# Private data and credentials
+*.aar
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.env
+*secret*
+*credential*
+real_*
+study_*
